@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Send Robux</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --font-roblox: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --bg-backdrop: #7A7C80;
+      --bg-sheet: #F7F7F8;
+      --text-header: #393B3D;
+      --text-body: #232527;
+      --icon-stroke: #494D51;
+      --grabber: #767A7F;
+      --btn-blue: #335FFF;
+      --btn-blue-active: #274CE0;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      font-family: var(--font-roblox);
+      min-height: 100dvh;
+      background-color: var(--bg-backdrop);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: center;
+      overflow-x: hidden;
+    }
+
+    body.plain-bg {
+      background-color: #1A1B1D;
+    }
+
+    /* Panel Kontrol */
+    .control-panel {
+      width: 100%;
+      max-width: 480px;
+      margin: auto auto 14px auto;
+      padding: 14px;
+      background: rgba(24, 25, 28, 0.94);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 16px;
+      color: #F4F5F7;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+      z-index: 20;
+    }
+
+    body.screenshot-mode .control-panel {
+      display: none;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .panel-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #FFFFFF;
+    }
+
+    .btn-hide-ui {
+      background: rgba(255, 255, 255, 0.12);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 11px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    .input-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .field-group label {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      color: #AEB3BC;
+      margin-bottom: 5px;
+    }
+
+    .input-wrap {
+      display: flex;
+      gap: 6px;
+    }
+
+    .field-group input[type="number"] {
+      width: 100%;
+      background: #111214;
+      border: 1px solid #35383F;
+      color: #FFFFFF;
+      border-radius: 9px;
+      padding: 8px 10px;
+      font-size: 14px;
+      font-weight: 700;
+      font-family: inherit;
+      outline: none;
+    }
+
+    .field-group input[type="number"]:focus {
+      border-color: #335FFF;
+    }
+
+    .btn-deduct {
+      background: #2A2D34;
+      color: #E2E5EC;
+      border: 1px solid #3D414A;
+      border-radius: 9px;
+      padding: 0 9px;
+      font-size: 11px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .preset-btn {
+      background: #262930;
+      color: #D6DAE2;
+      border: 1px solid #363A44;
+      border-radius: 7px;
+      padding: 5px 9px;
+      font-size: 11px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    .preset-btn.active {
+      background: #335FFF;
+      border-color: #335FFF;
+      color: #FFFFFF;
+    }
+
+    .options-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 12px;
+      font-size: 11.5px;
+      color: #C7CBD4;
+    }
+
+    .options-row label {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+    }
+
+    .action-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .btn-download {
+      background: #335FFF;
+      color: #FFFFFF;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    .btn-copy {
+      background: #2A2D34;
+      color: #FFFFFF;
+      border: 1px solid #3F434D;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    /* Modal Sheet Roblox */
+    .sheet-wrapper {
+      width: 100%;
+      max-width: 480px;
+      background-color: var(--bg-sheet);
+      border-top-left-radius: 16px;
+      border-top-right-radius: 16px;
+      padding: 9px 20px 10px 20px;
+      position: relative;
+      user-select: none;
+    }
+
+    .grabber-bar {
+      width: 34px;
+      height: 4px;
+      background-color: var(--grabber);
+      border-radius: 999px;
+      margin: 0 auto 14px auto;
+      opacity: 0.9;
+    }
+
+    .sheet-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 28px;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .header-title {
+      font-size: 19px;
+      font-weight: 700;
+      color: var(--text-header);
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .stock-amount {
+      font-size: 16.5px;
+      font-weight: 700;
+      color: var(--text-header);
+      letter-spacing: -0.015em;
+      line-height: 1;
+    }
+
+    .sheet-body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 36px 0 42px 0;
+    }
+
+    .check-circle {
+      width: 52px;
+      height: 52px;
+      margin-bottom: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .sent-message {
+      font-size: 16.5px;
+      font-weight: 500;
+      color: var(--text-body);
+      letter-spacing: -0.01em;
+      text-align: center;
+      line-height: 1.35;
+    }
+
+    .ok-button {
+      width: 100%;
+      height: 46px;
+      background-color: var(--btn-blue);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 8px;
+      font-family: var(--font-roblox);
+      font-size: 15.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .ok-button:active {
+      background-color: var(--btn-blue-active);
+    }
+
+    .home-indicator {
+      width: 138px;
+      height: 5px;
+      background-color: #111111;
+      border-radius: 999px;
+      margin: 22px auto 2px auto;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-80px);
+      background: rgba(20, 21, 24, 0.94);
+      color: #FFFFFF;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      z-index: 50;
+      transition: transform 0.25s ease;
+      pointer-events: none;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div id="toast" class="toast">Tersimpan</div>
+
+  <!-- Panel Kontrol -->
+  <div class="control-panel" id="controlPanel">
+    <div class="panel-header">
+      <span class="panel-title">Pengaturan Send Robux</span>
+      <button type="button" class="btn-hide-ui" id="btnHideUi">Mode Screenshot</button>
+    </div>
+
+    <div class="input-grid">
+      <div class="field-group">
+        <label for="sentInput">Robux Dikirim</label>
+        <input type="number" id="sentInput" value="20" min="0" inputmode="numeric" />
+      </div>
+      <div class="field-group">
+        <label for="stockInput">Stok Kanan Atas</label>
+        <div class="input-wrap">
+          <input type="number" id="stockInput" value="1062" min="0" inputmode="numeric" />
+          <button type="button" class="btn-deduct" id="btnDeduct" title="Kurangi stok sesuai nominal dikirim">-Sent</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="preset-row" id="presetRow">
+      <button type="button" class="preset-btn" data-val="10">10</button>
+      <button type="button" class="preset-btn active" data-val="20">20</button>
+      <button type="button" class="preset-btn" data-val="50">50</button>
+      <button type="button" class="preset-btn" data-val="100">100</button>
+      <button type="button" class="preset-btn" data-val="200">200</button>
+      <button type="button" class="preset-btn" data-val="500">500</button>
+      <button type="button" class="preset-btn" data-val="1000">1,000</button>
+    </div>
+
+    <div class="options-row">
+      <label><input type="checkbox" id="chkComma" checked /> Format koma (1,062)</label>
+      <label><input type="checkbox" id="chkNatural" checked /> Kompresi JPG natural</label>
+      <label><input type="checkbox" id="chkBackdrop" checked /> Latar redup iOS</label>
+    </div>
+
+    <div class="action-row">
+      <button type="button" class="btn-download" id="btnDownload">Download Gambar</button>
+      <button type="button" class="btn-copy" id="btnCopy">Salin Gambar</button>
+    </div>
+  </div>
+
+  <!-- Tampilan Modal Roblox -->
+  <div class="sheet-wrapper" id="robloxSheet">
+    <div class="grabber-bar"></div>
+
+    <div class="sheet-header">
+      <div class="header-left">
+        <!-- Ikon Robux Kiri -->
+        <svg width="24" height="24" viewBox="0 0 28 28" fill="none">
+          <path d="M12.6 2.15C13.46 1.65 14.54 1.65 15.4 2.15L23.55 6.85C24.41 7.35 24.95 8.28 24.95 9.28V18.72C24.95 19.72 24.41 20.65 23.55 21.15L15.4 25.85C14.54 26.35 13.46 26.35 12.6 25.85L4.45 21.15C3.59 20.65 3.05 19.72 3.05 18.72V9.28C3.05 8.28 3.59 7.35 4.45 6.85L12.6 2.15Z" stroke="#494D51" stroke-width="2.1" stroke-linejoin="round"/>
+          <path d="M9.6 18.5V9.8C9.6 9.14 10.14 8.6 10.8 8.6H16.6C17.92 8.6 19 9.68 19 11V13.6C19 14.92 17.92 16 16.6 16H12.4V18.5" stroke="#494D51" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="14.2" cy="12.3" r="1.35" fill="#494D51"/>
+        </svg>
+        <span class="header-title">Send Robux</span>
+      </div>
+
+      <div class="header-right">
+        <!-- Ikon Koin Stok Kanan -->
+        <svg width="20" height="20" viewBox="0 0 28 28" fill="none">
+          <path d="M12.6 2.15C13.46 1.65 14.54 1.65 15.4 2.15L23.55 6.85C24.41 7.35 24.95 8.28 24.95 9.28V18.72C24.95 19.72 24.41 20.65 23.55 21.15L15.4 25.85C14.54 26.35 13.46 26.35 12.6 25.85L4.45 21.15C3.59 20.65 3.05 19.72 3.05 18.72V9.28C3.05 8.28 3.59 7.35 4.45 6.85L12.6 2.15Z" stroke="#232527" stroke-width="2.2" stroke-linejoin="round"/>
+          <path d="M12.9 6.6C13.58 6.21 14.42 6.21 15.1 6.6L19.8 9.31C20.48 9.7 20.9 10.43 20.9 11.21V16.79C20.9 17.57 20.48 18.3 19.8 18.69L15.1 21.4C14.42 21.79 13.58 21.79 12.9 21.4L8.2 18.69C7.52 18.3 7.1 17.57 7.1 16.79V11.21C7.1 10.43 7.52 9.7 8.2 9.31L12.9 6.6Z" stroke="#232527" stroke-width="2.1" stroke-linejoin="round"/>
+          <rect x="12.2" y="12.2" width="3.6" height="3.6" rx="0.5" fill="#232527"/>
+        </svg>
+        <span class="stock-amount" id="stockDisplay">1,062</span>
+      </div>
+    </div>
+
+    <div class="sheet-body">
+      <div class="check-circle">
+        <svg width="52" height="52" viewBox="0 0 56 56" fill="none">
+          <circle cx="28" cy="28" r="24" stroke="#494D51" stroke-width="3.2"/>
+          <path d="M18.5 28.5L24.8 34.8L37.8 21.5" stroke="#494D51" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div class="sent-message" id="sentDisplay">You sent 20 Robux</div>
+    </div>
+
+    <button type="button" class="ok-button" id="btnOk">OK</button>
+    <div class="home-indicator"></div>
+  </div>
+
+  <script>
+    const sentInput = document.getElementById('sentInput');
+    const stockInput = document.getElementById('stockInput');
+    const sentDisplay = document.getElementById('sentDisplay');
+    const stockDisplay = document.getElementById('stockDisplay');
+    const chkComma = document.getElementById('chkComma');
+    const chkNatural = document.getElementById('chkNatural');
+    const chkBackdrop = document.getElementById('chkBackdrop');
+    const presetBtns = document.querySelectorAll('.preset-btn');
+    const toast = document.getElementById('toast');
+
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => toast.classList.remove('show'), 2200);
+    }
+
+    function formatNum(val) {
+      const num = Math.max(0, Math.floor(Number(val) || 0));
+      return chkComma.checked ? num.toLocaleString('en-US') : String(num);
+    }
+
+    function updatePreview() {
+      const sentVal = Math.max(0, Math.floor(Number(sentInput.value) || 0));
+      const stockVal = Math.max(0, Math.floor(Number(stockInput.value) || 0));
+      sentDisplay.textContent = `You sent ${formatNum(sentVal)} Robux`;
+      stockDisplay.textContent = formatNum(stockVal);
+
+      presetBtns.forEach(btn => {
+        btn.classList.toggle('active', Number(btn.dataset.val) === sentVal);
+      });
+    }
+
+    sentInput.addEventListener('input', updatePreview);
+    stockInput.addEventListener('input', updatePreview);
+    chkComma.addEventListener('change', updatePreview);
+
+    chkBackdrop.addEventListener('change', () => {
+      document.body.classList.toggle('plain-bg', !chkBackdrop.checked);
+    });
+
+    presetBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        sentInput.value = btn.dataset.val;
+        updatePreview();
+      });
+    });
+
+    document.getElementById('btnDeduct').addEventListener('click', () => {
+      const sentVal = Math.max(0, Math.floor(Number(sentInput.value) || 0));
+      const stockVal = Math.max(0, Math.floor(Number(stockInput.value) || 0));
+      stockInput.value = Math.max(0, stockVal - sentVal);
+      updatePreview();
+      showToast('Stok dikurangi sesuai nominal dikirim');
+    });
+
+    document.getElementById('btnHideUi').addEventListener('click', () => {
+      document.body.classList.add('screenshot-mode');
+      showToast('Mode Screenshot aktif — klik tombol OK untuk keluar');
+    });
+
+    document.getElementById('btnOk').addEventListener('click', () => {
+      if (document.body.classList.contains('screenshot-mode')) {
+        document.body.classList.remove('screenshot-mode');
+      }
+    });
+
+    // Render ke HTML5 Canvas resolusi 2x (Retina)
+    function renderToCanvas() {
+      const W = 780;
+      const H = 620;
+      const canvas = document.createElement('canvas');
+      canvas.width = W;
+      canvas.height = H;
+      const ctx = canvas.getContext('2d');
+
+      // Latar belakang
+      ctx.fillStyle = chkBackdrop.checked ? '#7A7C80' : '#F7F7F8';
+      ctx.fillRect(0, 0, W, H);
+
+      // Sheet rounded top
+      const r = 32;
+      ctx.fillStyle = '#F7F7F8';
+      ctx.beginPath();
+      ctx.moveTo(0, r);
+      ctx.quadraticCurveTo(0, 0, r, 0);
+      ctx.lineTo(W - r, 0);
+      ctx.quadraticCurveTo(W, 0, W, r);
+      ctx.lineTo(W, H);
+      ctx.lineTo(0, H);
+      ctx.closePath();
+      ctx.fill();
+
+      // Grabber bar
+      ctx.fillStyle = '#767A7F';
+      ctx.beginPath();
+      ctx.roundRect((W - 68) / 2, 18, 68, 8, 4);
+      ctx.fill();
+
+      // Ikon kiri header
+      ctx.save();
+      ctx.translate(40, 50);
+      ctx.scale(1.7, 1.7);
+      ctx.strokeStyle = '#494D51';
+      ctx.lineWidth = 2.1;
+      ctx.lineJoin = 'round';
+      ctx.lineCap = 'round';
+      ctx.stroke(new Path2D('M12.6 2.15C13.46 1.65 14.54 1.65 15.4 2.15L23.55 6.85C24.41 7.35 24.95 8.28 24.95 9.28V18.72C24.95 19.72 24.41 20.65 23.55 21.15L15.4 25.85C14.54 26.35 13.46 26.35 12.6 25.85L4.45 21.15C3.59 20.65 3.05 19.72 3.05 18.72V9.28C3.05 8.28 3.59 7.35 4.45 6.85L12.6 2.15Z'));
+      ctx.stroke(new Path2D('M9.6 18.5V9.8C9.6 9.14 10.14 8.6 10.8 8.6H16.6C17.92 8.6 19 9.68 19 11V13.6C19 14.92 17.92 16 16.6 16H12.4V18.5'));
+      ctx.fillStyle = '#494D51';
+      ctx.beginPath();
+      ctx.arc(14.2, 12.3, 1.35, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      // Teks "Send Robux"
+      ctx.fillStyle = '#393B3D';
+      ctx.font = '700 38px "Plus Jakarta Sans", -apple-system, sans-serif';
+      ctx.textBaseline = 'middle';
+      ctx.textAlign = 'left';
+      ctx.fillText('Send Robux', 104, 74);
+
+      // Teks stok kanan atas
+      const stockStr = stockDisplay.textContent;
+      ctx.fillStyle = '#393B3D';
+      ctx.font = '700 33px "Plus Jakarta Sans", -apple-system, sans-serif';
+      ctx.textAlign = 'right';
+      ctx.fillText(stockStr, W - 40, 74);
+      const stockWidth = ctx.measureText(stockStr).width;
+
+      // Ikon koin kanan atas
+      ctx.save();
+      ctx.translate(W - 40 - stockWidth - 48, 54);
+      ctx.scale(1.42, 1.42);
+      ctx.strokeStyle = '#232527';
+      ctx.lineWidth = 2.15;
+      ctx.lineJoin = 'round';
+      ctx.stroke(new Path2D('M12.6 2.15C13.46 1.65 14.54 1.65 15.4 2.15L23.55 6.85C24.41 7.35 24.95 8.28 24.95 9.28V18.72C24.95 19.72 24.41 20.65 23.55 21.15L15.4 25.85C14.54 26.35 13.46 26.35 12.6 25.85L4.45 21.15C3.59 20.65 3.05 19.72 3.05 18.72V9.28C3.05 8.28 3.59 7.35 4.45 6.85L12.6 2.15Z'));
+      ctx.stroke(new Path2D('M12.9 6.6C13.58 6.21 14.42 6.21 15.1 6.6L19.8 9.31C20.48 9.7 20.9 10.43 20.9 11.21V16.79C20.9 17.57 20.48 18.3 19.8 18.69L15.1 21.4C14.42 21.79 13.58 21.79 12.9 21.4L8.2 18.69C7.52 18.3 7.1 17.57 7.1 16.79V11.21C7.1 10.43 7.52 9.7 8.2 9.31L12.9 6.6Z'));
+      ctx.fillStyle = '#232527';
+      ctx.fillRect(12.2, 12.2, 3.6, 3.6);
+      ctx.restore();
+
+      // Lingkaran centang
+      ctx.strokeStyle = '#494D51';
+      ctx.lineWidth = 6.2;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.beginPath();
+      ctx.arc(W / 2, 224, 46, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(W / 2 - 19, 225);
+      ctx.lineTo(W / 2 - 6, 238);
+      ctx.lineTo(W / 2 + 20, 211);
+      ctx.stroke();
+
+      // Teks "You sent X Robux"
+      ctx.fillStyle = '#232527';
+      ctx.font = '500 33px "Plus Jakarta Sans", -apple-system, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(sentDisplay.textContent, W / 2, 336);
+
+      // Tombol OK
+      ctx.fillStyle = '#335FFF';
+      ctx.beginPath();
+      ctx.roundRect(40, 444, W - 80, 92, 16);
+      ctx.fill();
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '600 31px "Plus Jakarta Sans", -apple-system, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('OK', W / 2, 491);
+
+      // Home indicator
+      ctx.fillStyle = '#111111';
+      ctx.beginPath();
+      ctx.roundRect((W - 276) / 2, 586, 276, 10, 5);
+      ctx.fill();
+
+      return canvas;
+    }
+
+    document.getElementById('btnDownload').addEventListener('click', () => {
+      const canvas = renderToCanvas();
+      const isJpg = chkNatural.checked;
+      const mime = isJpg ? 'image/jpeg' : 'image/png';
+      const ext = isJpg ? 'jpg' : 'png';
+      const quality = isJpg ? 0.88 : 1.0;
+
+      canvas.toBlob((blob) => {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `robux-${sentInput.value || 0}.${ext}`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast('Gambar berhasil diunduh');
+      }, mime, quality);
+    });
+
+    document.getElementById('btnCopy').addEventListener('click', async () => {
+      try {
+        const canvas = renderToCanvas();
+        canvas.toBlob(async (blob) => {
+          await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+          showToast('Gambar disalin! Tinggal paste ke WhatsApp');
+        }, 'image/png');
+      } catch (err) {
+        showToast('Browser tidak mendukung salin gambar langsung');
+      }
+    });
+
+    updatePreview();
+  </script>
+</body>
+</html>
